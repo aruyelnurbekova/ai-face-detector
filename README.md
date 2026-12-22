@@ -110,5 +110,3 @@ Training uses a GPU (CUDA or Apple MPS) when one is available. On a 4-core CPU e
 * Podell, D. et al. *SDXL: Improving Latent Diffusion Models for High-Resolution Image Synthesis*. arXiv:2307.01952, 2023.
 * He, K. et al. *Deep Residual Learning for Image Recognition*. CVPR 2016.
 * Selvaraju, R. R. et al. *Grad-CAM: Visual Explanations from Deep Networks via Gradient-based Localization*. ICCV 2017.
-
-Code was written with the help of coding agents (OpenAI Codex for a first prototype, Claude Code for the final version). The git history shows the iterations.
