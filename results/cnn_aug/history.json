@@ -1,0 +1,99 @@
+{
+  "run": "cnn_aug",
+  "model": "cnn",
+  "augment": true,
+  "seed": 617,
+  "best_epoch": 15,
+  "history": [
+    {
+      "epoch": 1,
+      "train_loss": 0.2259612479507923,
+      "val_auc": 0.983656,
+      "val_accuracy": 0.913
+    },
+    {
+      "epoch": 2,
+      "train_loss": 0.17775276339054108,
+      "val_auc": 0.9908079999999999,
+      "val_accuracy": 0.879
+    },
+    {
+      "epoch": 3,
+      "train_loss": 0.1495915852189064,
+      "val_auc": 0.99552,
+      "val_accuracy": 0.93
+    },
+    {
+      "epoch": 4,
+      "train_loss": 0.11231280508637428,
+      "val_auc": 0.9905439999999999,
+      "val_accuracy": 0.908
+    },
+    {
+      "epoch": 5,
+      "train_loss": 0.10967126390337945,
+      "val_auc": 0.996464,
+      "val_accuracy": 0.976
+    },
+    {
+      "epoch": 6,
+      "train_loss": 0.08796958088129758,
+      "val_auc": 0.996348,
+      "val_accuracy": 0.978
+    },
+    {
+      "epoch": 7,
+      "train_loss": 0.08857082742452621,
+      "val_auc": 0.996956,
+      "val_accuracy": 0.974
+    },
+    {
+      "epoch": 8,
+      "train_loss": 0.07267448212951422,
+      "val_auc": 0.997128,
+      "val_accuracy": 0.899
+    },
+    {
+      "epoch": 9,
+      "train_loss": 0.07160957954823971,
+      "val_auc": 0.998548,
+      "val_accuracy": 0.971
+    },
+    {
+      "epoch": 10,
+      "train_loss": 0.05675248863175511,
+      "val_auc": 0.998872,
+      "val_accuracy": 0.982
+    },
+    {
+      "epoch": 11,
+      "train_loss": 0.048568990787491204,
+      "val_auc": 0.998828,
+      "val_accuracy": 0.986
+    },
+    {
+      "epoch": 12,
+      "train_loss": 0.054261912915855644,
+      "val_auc": 0.99824,
+      "val_accuracy": 0.981
+    },
+    {
+      "epoch": 13,
+      "train_loss": 0.04178064341843128,
+      "val_auc": 0.999104,
+      "val_accuracy": 0.985
+    },
+    {
+      "epoch": 14,
+      "train_loss": 0.042613781221210956,
+      "val_auc": 0.999088,
+      "val_accuracy": 0.987
+    },
+    {
+      "epoch": 15,
+      "train_loss": 0.03705442477017641,
+      "val_auc": 0.99916,
+      "val_accuracy": 0.987
+    }
+  ]
+}

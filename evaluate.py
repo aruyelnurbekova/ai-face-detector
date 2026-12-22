@@ -1,4 +1,4 @@
-"""Evaluate every trained model on the two test sets, clean and after JPEG compression.
+"""Evaluate every trained model on the two test sets: clean, heavily JPEG-compressed and blurred.
 
     uv run python evaluate.py
 
@@ -15,13 +15,13 @@ from PIL import Image
 from sklearn.metrics import roc_auc_score, roc_curve
 
 from baseline import pixel_matrix
-from common import DATA, FaceDataset, get_device, grad_cam, load_model, predict, test_sets, to_model_input
+from common import (DATA, DISTORTIONS, FaceDataset, get_device, grad_cam, load_model, predict, test_sets,
+                    to_model_input)
 
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt  # noqa: E402
 
 RESULTS = Path("results")
-JPEG_QUALITY = 50  # "compressed" condition: every test image re-saved as JPEG quality 50
 MODELS = {  # run folder: (name in tables, line color)
     "baseline": ("PCA + logistic regression", "#666666"),
     "cnn": ("Small CNN", "#257de0"),
@@ -35,12 +35,12 @@ plt.rcParams.update({"font.size": 9, "axes.spines.top": False, "axes.spines.righ
                      "xtick.color": "#666666", "ytick.color": "#666666"})
 
 
-def score_images(run, rows, jpeg_quality):
+def score_images(run, rows, distortion):
     if run == "baseline":
         with open(RESULTS / "baseline/model.pkl", "rb") as f:
-            return pickle.load(f).predict_proba(pixel_matrix(rows, jpeg_quality))[:, 1]
+            return pickle.load(f).predict_proba(pixel_matrix(rows, distortion))[:, 1]
     model = load_model(RESULTS / run / "model.pt")
-    return predict(model, FaceDataset(rows, to_model_input, jpeg_quality), get_device())
+    return predict(model, FaceDataset(rows, to_model_input, distortion), get_device())
 
 
 def metrics(labels, scores):
@@ -57,9 +57,9 @@ def main():
     table, predictions, roc_data = [], [], {}
     for test_name, rows in test_sets().items():
         labels = np.array([int(r["label"]) for r in rows])
-        for condition, quality in [("clean", None), (f"JPEG {JPEG_QUALITY}", JPEG_QUALITY)]:
+        for condition, distortion in DISTORTIONS.items():
             for run in runs:
-                scores = score_images(run, rows, quality)
+                scores = score_images(run, rows, distortion)
                 table.append({"test_set": test_name, "condition": condition, "model": MODELS[run][0],
                               **{k: round(float(v), 4) for k, v in metrics(labels, scores).items()}})
                 print(table[-1], flush=True)
@@ -77,10 +77,18 @@ def main():
         writer = csv.DictWriter(f, fieldnames=list(predictions[0]))
         writer.writeheader()
         writer.writerows(predictions)
-    lines = ["| Test set | Condition | Model | Accuracy | ROC AUC | AI faces caught | Real photos flagged |",
-             "|---|---|---|---:|---:|---:|---:|"]
-    lines += [f"| {t['test_set']} | {t['condition']} | {t['model']} | {t['accuracy']:.1%} | {t['auc']:.3f} | "
-              f"{t['fake_caught']:.1%} | {t['real_flagged']:.1%} |" for t in table]
+    columns = [(t, c) for t in test_sets() for c in DISTORTIONS]
+    lines = []
+    for metric, title in [("accuracy", "Accuracy at threshold 0.5"), ("auc", "ROC AUC"),
+                          ("fake_caught", "AI faces caught"), ("real_flagged", "Real photos wrongly flagged")]:
+        lines += [f"**{title}**", "", "| Model | " + " | ".join(f"{t}, {c}" for t, c in columns) + " |",
+                  "|---|" + "---:|" * len(columns)]
+        for run in runs:
+            values = [next(r[metric] for r in table if (r["test_set"], r["condition"], r["model"]) ==
+                           (t, c, MODELS[run][0])) for t, c in columns]
+            lines.append(f"| {MODELS[run][0]} | " +
+                         " | ".join(f"{v:.3f}" if metric == "auc" else f"{v:.1%}" for v in values) + " |")
+        lines.append("")
     (RESULTS / "metrics.md").write_text("\n".join(lines) + "\n")
 
     plot_roc(runs, roc_data)
@@ -98,7 +106,8 @@ def plot_roc(runs, roc_data):
             fpr, tpr = roc_data[test_name, run]
             ax.plot(fpr, tpr, lw=2, color=MODELS[run][1], label=MODELS[run][0],
                     linestyle="--" if run == "baseline" else "-")
-        ax.set(title=test_name, xlabel="Real photos wrongly flagged (false positive rate)", xlim=(0, 1), ylim=(0, 1.01))
+        ax.set(title=test_name, xlabel="Real photos wrongly flagged (false positive rate)",
+               xlim=(0, 0.2), ylim=(0.6, 1.005))  # zoomed in: all curves are near the top-left corner
         ax.grid(color="#e7e7e7", lw=0.8)
     axes[0].set_ylabel("AI faces caught (true positive rate)")
     axes[1].legend(loc="lower right", frameon=False)
@@ -107,9 +116,9 @@ def plot_roc(runs, roc_data):
 
 
 def plot_accuracy(runs, table):
-    groups = [(t, c) for t in test_sets() for c in ("clean", f"JPEG {JPEG_QUALITY}")]
+    groups = [(t, c) for t in test_sets() for c in DISTORTIONS]
     width = 0.8 / len(runs)
-    fig, ax = plt.subplots(figsize=(9, 3.8), layout="constrained")
+    fig, ax = plt.subplots(figsize=(10, 3.8), layout="constrained")
     for i, run in enumerate(runs):
         values = [next(r["accuracy"] for r in table if (r["test_set"], r["condition"], r["model"]) ==
                        (t, c, MODELS[run][0])) for t, c in groups]
@@ -158,7 +167,7 @@ def plot_grad_cam(model):
         axes[1, i].imshow(cam, cmap="inferno", alpha=0.5)
         for ax in axes[:, i]:
             ax.axis("off")
-    fig.savefig(RESULTS / "grad_cam.png", dpi=150)
+    fig.savefig(RESULTS / "grad_cam.png", dpi=90)
     plt.close(fig)
 
 

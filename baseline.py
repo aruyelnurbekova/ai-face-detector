@@ -8,27 +8,24 @@ import pickle
 from pathlib import Path
 
 import numpy as np
-from PIL import Image
 from sklearn.decomposition import PCA
 from sklearn.linear_model import LogisticRegression
 from sklearn.metrics import roc_auc_score
 from sklearn.pipeline import make_pipeline
 from sklearn.preprocessing import StandardScaler
 
-from common import DATA, jpeg, load_split
+from common import load_split, open_image
 
 PIXELS = 64  # 64 x 64 x 3 = 12,288 numbers per image
 
 
-def pixel_matrix(rows, jpeg_quality=None):
-    """One row of flattened pixel values (0-1) per image."""
-    vectors = []
-    for row in rows:
-        image = Image.open(DATA / row["path"]).convert("RGB")
-        if jpeg_quality:
-            image = jpeg(image, jpeg_quality)
-        vectors.append(np.asarray(image.resize((PIXELS, PIXELS)), dtype=np.float32).ravel() / 255)
-    return np.stack(vectors)
+def pixel_vector(image):
+    """Flattened pixel values (0-1) of one PIL image."""
+    return np.asarray(image.resize((PIXELS, PIXELS)), dtype=np.float32).ravel() / 255
+
+
+def pixel_matrix(rows, distortion=None):
+    return np.stack([pixel_vector(open_image(row, distortion)) for row in rows])
 
 
 def main():

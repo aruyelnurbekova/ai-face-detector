@@ -10,7 +10,7 @@ dependencies = [
     "pillow>=11",
     "scikit-learn>=1.5",
     "matplotlib>=3.9",
-    "gradio>=5",
+    "gradio>=6",
 ]
 
 # CPU-only PyTorch on Linux and Windows keeps the install small (no 2 GB CUDA download).

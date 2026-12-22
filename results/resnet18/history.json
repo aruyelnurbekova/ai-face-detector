@@ -1,0 +1,45 @@
+{
+  "run": "resnet18",
+  "model": "resnet18",
+  "augment": false,
+  "seed": 617,
+  "best_epoch": 2,
+  "history": [
+    {
+      "epoch": 1,
+      "train_loss": 0.04891795671591535,
+      "val_auc": 0.999996,
+      "val_accuracy": 0.999
+    },
+    {
+      "epoch": 2,
+      "train_loss": 0.00438721351872664,
+      "val_auc": 1.0,
+      "val_accuracy": 1.0
+    },
+    {
+      "epoch": 3,
+      "train_loss": 0.0036495577452587895,
+      "val_auc": 1.0,
+      "val_accuracy": 1.0
+    },
+    {
+      "epoch": 4,
+      "train_loss": 0.0011006528330035508,
+      "val_auc": 1.0,
+      "val_accuracy": 1.0
+    },
+    {
+      "epoch": 5,
+      "train_loss": 0.00080251989827957,
+      "val_auc": 1.0,
+      "val_accuracy": 1.0
+    },
+    {
+      "epoch": 6,
+      "train_loss": 0.0006338398776715621,
+      "val_auc": 1.0,
+      "val_accuracy": 1.0
+    }
+  ]
+}

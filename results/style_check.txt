@@ -1,0 +1,2 @@
+FLUX (seen): ROC AUC 0.932, accuracy 85.9%
+SDXL (unseen): ROC AUC 0.871, accuracy 78.4%

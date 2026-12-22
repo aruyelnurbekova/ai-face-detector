@@ -1,0 +1,31 @@
+test_set,condition,model,accuracy,auc,fake_caught,real_flagged
+FLUX (seen),clean,PCA + logistic regression,0.969,0.9955,0.966,0.028
+FLUX (seen),clean,Small CNN,0.992,0.9998,0.992,0.008
+FLUX (seen),clean,Small CNN + augmentation,0.988,0.9995,0.996,0.02
+FLUX (seen),clean,ResNet-18,1.0,1.0,1.0,0.0
+FLUX (seen),clean,ResNet-18 + augmentation,1.0,1.0,1.0,0.0
+FLUX (seen),JPEG q20,PCA + logistic regression,0.969,0.9956,0.966,0.028
+FLUX (seen),JPEG q20,Small CNN,0.991,0.9997,0.992,0.01
+FLUX (seen),JPEG q20,Small CNN + augmentation,0.985,0.9994,0.99,0.02
+FLUX (seen),JPEG q20,ResNet-18,0.999,1.0,0.998,0.0
+FLUX (seen),JPEG q20,ResNet-18 + augmentation,0.999,1.0,0.998,0.0
+FLUX (seen),blurred,PCA + logistic regression,0.968,0.9954,0.966,0.03
+FLUX (seen),blurred,Small CNN,0.977,0.998,0.96,0.006
+FLUX (seen),blurred,Small CNN + augmentation,0.982,0.9988,0.98,0.016
+FLUX (seen),blurred,ResNet-18,0.987,1.0,1.0,0.026
+FLUX (seen),blurred,ResNet-18 + augmentation,0.997,1.0,0.998,0.004
+SDXL (unseen),clean,PCA + logistic regression,0.966,0.9943,0.96,0.028
+SDXL (unseen),clean,Small CNN,0.884,0.9875,0.776,0.008
+SDXL (unseen),clean,Small CNN + augmentation,0.876,0.9745,0.772,0.02
+SDXL (unseen),clean,ResNet-18,0.984,0.9998,0.968,0.0
+SDXL (unseen),clean,ResNet-18 + augmentation,0.98,0.9997,0.96,0.0
+SDXL (unseen),JPEG q20,PCA + logistic regression,0.967,0.9943,0.962,0.028
+SDXL (unseen),JPEG q20,Small CNN,0.892,0.989,0.794,0.01
+SDXL (unseen),JPEG q20,Small CNN + augmentation,0.886,0.9761,0.792,0.02
+SDXL (unseen),JPEG q20,ResNet-18,0.974,0.9997,0.948,0.0
+SDXL (unseen),JPEG q20,ResNet-18 + augmentation,0.959,0.9994,0.918,0.0
+SDXL (unseen),blurred,PCA + logistic regression,0.968,0.9941,0.966,0.03
+SDXL (unseen),blurred,Small CNN,0.808,0.9611,0.622,0.006
+SDXL (unseen),blurred,Small CNN + augmentation,0.817,0.9616,0.65,0.016
+SDXL (unseen),blurred,ResNet-18,0.985,0.9992,0.996,0.026
+SDXL (unseen),blurred,ResNet-18 + augmentation,0.978,0.9989,0.96,0.004

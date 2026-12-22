@@ -12,7 +12,7 @@ import matplotlib
 import numpy as np
 from PIL import Image, ImageOps
 
-from baseline import PIXELS
+from baseline import pixel_vector
 from common import grad_cam, load_model
 from evaluate import DEMO_MODEL, MODELS
 
@@ -31,10 +31,9 @@ def square(image):
 
 def analyse(image):
     if image is None:
-        return None, None
+        return "Upload a photo first.", None
     image = square(image)
-    pixels = np.asarray(image.resize((PIXELS, PIXELS)), dtype=np.float32).ravel()[None] / 255
-    scores = {MODELS["baseline"][0]: float(baseline.predict_proba(pixels)[0, 1])}
+    scores = {MODELS["baseline"][0]: float(baseline.predict_proba(pixel_vector(image)[None])[0, 1])}
     heat_map = None
     for run, model in networks.items():
         score, cam = grad_cam(model, image)
@@ -42,10 +41,12 @@ def analyse(image):
         if run == DEMO_MODEL:
             colored = (matplotlib.colormaps["inferno"](cam)[..., :3] * 255).astype(np.uint8)
             heat_map = Image.blend(image, Image.fromarray(colored), alpha=0.5)
-    return scores, heat_map
+    table = ["| Model | P(AI-generated) | Verdict |", "|---|---:|---|"]
+    table += [f"| {name} | {p:.1%} | {'AI-generated' if p >= 0.5 else 'real'} |" for name, p in scores.items()]
+    return "\n".join(table), heat_map
 
 
-with gr.Blocks(title="AI face detector") as demo:
+with gr.Blocks(title="AI face detector", analytics_enabled=False) as demo:
     gr.Markdown("# Is this face real or AI-generated?\n"
                 "Each model gives the probability that the face was made by an image generator "
                 "(trained on real FFHQ photos vs FLUX faces). Works best on square, face-centred portraits.")
@@ -57,7 +58,7 @@ with gr.Blocks(title="AI face detector") as demo:
                 examples = sorted(str(p) for p in Path("examples").glob("*.jpg"))
                 gr.Examples(examples, inputs=image_in, label="Test images (file name = true source)")
             with gr.Column():
-                scores_out = gr.Label(label="P(AI-generated) by model", num_top_classes=len(MODELS))
+                scores_out = gr.Markdown("Upload a photo or click a test image, then press Analyse.")
                 cam_out = gr.Image(label=f"Grad-CAM of {MODELS[DEMO_MODEL][0]}: regions that raised the AI score")
         button.click(analyse, image_in, [scores_out, cam_out])
         image_in.upload(analyse, image_in, [scores_out, cam_out])
@@ -65,7 +66,7 @@ with gr.Blocks(title="AI face detector") as demo:
         gr.Markdown((RESULTS / "metrics.md").read_text())
         for name in ["accuracy.png", "roc.png", "training_curves.png", "grad_cam.png"]:
             if (RESULTS / name).exists():
-                gr.Image(str(RESULTS / name), label=name, show_download_button=False)
+                gr.Image(str(RESULTS / name), label=name)
 
 if __name__ == "__main__":
     demo.launch()

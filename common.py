@@ -6,7 +6,7 @@ from pathlib import Path
 
 import torch
 import torchvision
-from PIL import Image
+from PIL import Image, ImageFilter
 from torch import nn
 from torchvision import transforms
 
@@ -39,18 +39,28 @@ def jpeg(image, quality):
     return Image.open(buffer).convert("RGB")
 
 
+# Test conditions: each test image is used as is, heavily compressed, or blurred.
+DISTORTIONS = {
+    "clean": None,
+    "JPEG q20": lambda image: jpeg(image, 20),
+    "blurred": lambda image: image.filter(ImageFilter.GaussianBlur(2)),
+}
+
+
+def open_image(row, distortion=None):
+    image = Image.open(DATA / row["path"]).convert("RGB")
+    return distortion(image) if distortion else image
+
+
 class FaceDataset(torch.utils.data.Dataset):
-    def __init__(self, rows, transform, jpeg_quality=None):
-        self.rows, self.transform, self.jpeg_quality = rows, transform, jpeg_quality
+    def __init__(self, rows, transform, distortion=None):
+        self.rows, self.transform, self.distortion = rows, transform, distortion
 
     def __len__(self):
         return len(self.rows)
 
     def __getitem__(self, i):
-        image = Image.open(DATA / self.rows[i]["path"]).convert("RGB")
-        if self.jpeg_quality:
-            image = jpeg(image, self.jpeg_quality)
-        return self.transform(image), float(self.rows[i]["label"])
+        return self.transform(open_image(self.rows[i], self.distortion)), float(self.rows[i]["label"])
 
 
 def random_jpeg(image):
