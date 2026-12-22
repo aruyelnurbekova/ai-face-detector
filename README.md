@@ -1,4 +1,4 @@
-# Detecting AI-generated faces, and testing on a generator the model never saw
+# Detecting AI-generated faces
 
 Deep learning final project (individual), Fall 2026 — Aruyel Nurbekova.
 
