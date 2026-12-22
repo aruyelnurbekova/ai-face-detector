@@ -1,15 +1,20 @@
 [project]
 name = "ai-face-detector"
-version = "0.1.0"
-requires-python = ">=3.11,<3.14"
+version = "1.0.0"
+description = "Detecting AI-generated faces with PyTorch CNNs, tested on an unseen image generator"
+requires-python = ">=3.10,<3.14"
 dependencies = [
-    "torch==2.6.0",
-    "numpy>=1.26,<3",
-    "scikit-learn>=1.5,<2",
-    "pillow>=11,<13",
-    "matplotlib>=3.9,<4",
+    "torch>=2.9",
+    "torchvision>=0.24",
+    "numpy>=1.26",
+    "pillow>=11",
+    "scikit-learn>=1.5",
+    "matplotlib>=3.9",
+    "gradio>=5",
 ]
 
+# CPU-only PyTorch on Linux and Windows keeps the install small (no 2 GB CUDA download).
+# macOS gets the normal PyPI build, which supports Apple-silicon GPUs (MPS).
 [[tool.uv.index]]
 name = "pytorch-cpu"
 url = "https://download.pytorch.org/whl/cpu"
@@ -17,3 +22,4 @@ explicit = true
 
 [tool.uv.sources]
 torch = [{ index = "pytorch-cpu", marker = "sys_platform != 'darwin'" }]
+torchvision = [{ index = "pytorch-cpu", marker = "sys_platform != 'darwin'" }]
