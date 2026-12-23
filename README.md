@@ -1,6 +1,6 @@
 # Detecting AI-generated faces
 
-Deep learning final project (individual), Fall 2026 — Aruyel Nurbekova.
+Deep learning final project, Fall 2026 — Aruyel Nurbekova.
 
 **Question.** Can a neural network trained to tell real face photos from faces made by one image generator (FLUX) still spot faces from a different generator (Stable Diffusion XL) that it never saw? Do the results survive heavy JPEG compression and blur? And does deep learning beat a simple non-deep baseline?
 
